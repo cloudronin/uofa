@@ -113,6 +113,16 @@ Method-first: **W-SURR-04** (benchmark coverage gap, SIP-enabled) and
 **interrogation-residuals-unlinked** stay documented gap-probe *candidates*,
 promoted only through the coverage method — not pre-implemented.
 
+## Surrogate REMIT (v0.3)
+
+REMIT is what steps 1 to 3 of a surrogate's uncertainty method declare, as typed fields that steps 4 to 7
+read with no hand step, in five sections: **R**ange (what it was trained on), **E**dges (where regimes
+change), **M**issing inputs (what it cannot see), **I**ntended use (the owner's use and decision), and
+**T**olerance (the error the use can accept). The form is plain JSON (`remit/remit.schema.json`);
+`uofa remit check` checks it and `uofa remit encode` adds it to a package as a `SurrogateRemit` node,
+attributed to whoever filled the reviewer's sections and covered by the issuer seal. Group formulas use a
+small grammar (`src/uofa_cli/expr.py`); nothing calls Python's `eval`. See `remit/README.md`.
+
 ## Coverage
 
 The catalog's comprehensiveness is reported against
