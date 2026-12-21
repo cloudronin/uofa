@@ -6,6 +6,23 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **Surrogate pack v0.3: Surrogate REMIT.** A typed form for what steps 1 to 3
+  of a surrogate's uncertainty method declare, so steps 4 to 7 read it with no
+  hand step. Five sections: Range (data columns, inputs bound to them,
+  validity), Edges (groups as formulas, regime edges as numbers), Missing
+  inputs (hidden variables, known at use, held value and match rule), Intended
+  use (the owner's use and decision, at-use statements, use-case population)
+  and Tolerance (the owner's tolerance, the solver's numerical error, a
+  reviewer's proposal that nothing reads). JSON Schema in
+  `packs/surrogate/remit/`; `uofa_cli.remit` checks the cross-field rules a
+  schema cannot state, resolves "known if" answers against the owner's
+  statements, and encodes the form as a `SurrogateRemit` node with SHACL shapes
+  in the pack (§C). `uofa_cli.expr` is a small formula grammar for groups such
+  as Re = U * D / nu; Python's `eval` is never called. New command
+  `uofa remit check|encode`. 83 new tests in `tests/surrogate/test_remit.py`:
+  every cross-field rule and every shape is broken once on purpose, and the
+  issuer seal is shown to cover REMIT (a changed tolerance fails `uofa verify`).
+
 - **Surrogate pack v0.2: W-SURR-05, W-SURR-06 and the external-annotation
   rule.** The uofa side of the surrogate governance loop with PhysMAP. Two
   patterns for physics the surrogate cannot see: **W-SURR-05** (prediction
