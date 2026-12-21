@@ -122,6 +122,7 @@ BREAKS = {
     "R-VAL-01": lambda f: f["range"]["validity"][0].update(coordinate="Ma"),
     "R-VAL-02": lambda f: f["range"]["validity"][0].update(min=1.0, max=0.5),
     "R-VAL-03": lambda f: f["range"]["validity"].append(dict(f["range"]["validity"][0])),
+    "R-VAL-04": lambda f: f["range"].update(validity=[r for r in f["range"]["validity"] if r["coordinate"] != "U"]),
     # gap 7 (I): the population step 6 draws from
     "I-POP-01": lambda f: f["intendedUse"]["useCasePopulation"]["strata"][0].update(share=0.5),
     "I-POP-02": lambda f: f["intendedUse"]["useCasePopulation"]["strata"][0]["where"].update(Re={"value": 1e4}),
@@ -336,3 +337,41 @@ def test_issuer_seal_covers_remit(tmp_path):
     tampered.write_text(json.dumps(doc), encoding="utf-8")
     proc = _uofa("verify", tampered, "--pubkey", pub)
     assert proc.returncode != 0 and "Measurement hash match" in proc.stdout
+
+
+# ── the two authors' parts ──────────────────────────────────────────────────
+
+def _split(form):
+    owner = {k: form[k] for k in ("formVersion", "surrogate", "intendedUse", "tolerance")}
+    owner["range"] = {"dataColumns": form["range"]["dataColumns"]}
+    reviewer = {"range": {k: form["range"][k] for k in ("inputs", "validity")},
+                "edges": form["edges"], "missing": form["missing"],
+                "proposedTolerance": form["tolerance"].get("proposed")}
+    return owner, reviewer
+
+
+def test_merge_of_the_two_parts_is_the_form(form):
+    owner, reviewer = _split(form)
+    merged = sd.merge(owner, reviewer, form["reviewedBy"])
+    assert merged == form and sd.check(merged) == []
+
+
+def test_the_reviewer_cannot_write_the_owners_fields(form):
+    owner, reviewer = _split(form)
+    reviewer["range"]["dataColumns"] = ["anything"]
+    reviewer["tolerance"] = {"value": 99, "errorKind": "absolute"}
+    merged = sd.merge(owner, reviewer)
+    assert merged["range"]["dataColumns"] == form["range"]["dataColumns"]
+    assert merged["tolerance"]["value"] == form["tolerance"]["value"]
+
+
+def test_reviewer_schema_is_self_contained_and_accepts_the_reviewer_part(form):
+    import jsonschema
+    schema = sd.reviewer_schema()
+    assert "$ref" not in json.dumps(schema) and "$defs" not in schema
+    _, reviewer = _split(form)
+    jsonschema.Draft202012Validator(schema).validate(reviewer)
+    bad = copy.deepcopy(reviewer)
+    bad["edges"]["regimeEdges"][0]["value"] = "about 2e5"
+    assert list(jsonschema.Draft202012Validator(schema).iter_errors(bad))
+    assert "dataColumns" not in schema["properties"]["range"]["properties"]

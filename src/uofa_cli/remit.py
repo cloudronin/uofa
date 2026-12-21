@@ -213,6 +213,13 @@ def check(form: dict, schema: dict | None = None) -> list[Finding]:
             err("R-VAL-03", f"{p}/coordinate", f"validity on {r['coordinate']!r} is declared twice")
         vseen.add(r["coordinate"])
 
+    # R: every surrogate input says where it is claimed to hold. Steps 5 cut at these edges, and the
+    # one-entry baseline step 7 is compared against is the box they make.
+    declared_validity = {r["coordinate"] for r in rng["validity"]}
+    for v in rng["inputs"]:
+        if v["name"] not in declared_validity:
+            err("R-VAL-04", "/range/validity", f"input {v['name']!r} has no validity range")
+
     # I: the population step 6 draws from (gap 7).
     strata = use["useCasePopulation"]["strata"]
     total = sum(s["share"] for s in strata)
@@ -238,6 +245,68 @@ def check(form: dict, schema: dict | None = None) -> list[Finding]:
                            "the solver's numerical error is stated unknown; step 7 reports each route's total "
                            "as its bound plus an undeclared solver error"))
     return out
+
+
+# ---------------------------------------------------------------- the two authors' parts
+
+def _deref(node, defs):
+    """The schema with every local $ref replaced by its definition, for consumers that take no $defs
+    (a model API's tool schema, for one)."""
+    if isinstance(node, dict):
+        if "$ref" in node:
+            target = defs[node["$ref"].rsplit("/", 1)[-1]]
+            rest = {k: v for k, v in node.items() if k != "$ref"}
+            return {**_deref(target, defs), **_deref(rest, defs)}
+        return {k: _deref(v, defs) for k, v in node.items() if k != "$defs"}
+    if isinstance(node, list):
+        return [_deref(v, defs) for v in node]
+    return node
+
+
+def reviewer_schema(schema: dict | None = None) -> dict:
+    """The JSON Schema for the reviewer's part alone: range.inputs, range.validity, edges, missing, and a
+    proposed tolerance. Self-contained (no $ref), so a blind run can be given it as its answer format.
+
+    The reviewer part is merged with the owner's by :func:`merge`; the full form is then checked with
+    :func:`check`, which is the only check that counts.
+    """
+    schema = schema if schema is not None else load_schema()
+    defs, props = schema["$defs"], schema["properties"]
+    rng = props["range"]["properties"]
+    return _deref({
+        "type": "object", "additionalProperties": False,
+        "required": ["range", "edges", "missing"],
+        "properties": {
+            "range": {"type": "object", "additionalProperties": False, "required": ["inputs", "validity"],
+                      "description": "R. The surrogate's inputs, each bound to a data column the owner listed, and "
+                                     "where each input (and any group) is claimed to hold.",
+                      "properties": {"inputs": rng["inputs"], "validity": rng["validity"], "why": rng["why"]}},
+            "edges": props["edges"],
+            "missing": props["missing"],
+            "proposedTolerance": props["tolerance"]["properties"]["proposed"],
+        },
+    }, defs)
+
+
+OWNER_KEYS = ("surrogate", "intendedUse", "tolerance")
+
+
+def merge(owner: dict, reviewer: dict, reviewed_by: dict | None = None) -> dict:
+    """One form from the owner's part (formVersion, surrogate, range.dataColumns, intendedUse, tolerance
+    without proposed) and the reviewer's part (as :func:`reviewer_schema` describes). Neither part may
+    write the other's fields: the owner's tolerance governs whatever the reviewer proposes."""
+    form = {"formVersion": FORM_VERSION, **{k: json.loads(json.dumps(owner[k])) for k in OWNER_KEYS}}
+    form["range"] = {"dataColumns": list(owner["range"]["dataColumns"]),
+                     **{k: v for k, v in reviewer.get("range", {}).items() if k != "dataColumns"}}
+    for k in ("edges", "missing"):
+        if k in reviewer:
+            form[k] = reviewer[k]
+    form["tolerance"].pop("proposed", None)
+    if reviewer.get("proposedTolerance") is not None:
+        form["tolerance"]["proposed"] = reviewer["proposedTolerance"]
+    if reviewed_by is not None:
+        form["reviewedBy"] = reviewed_by
+    return form
 
 
 def errors(findings: list[Finding]) -> list[Finding]:
