@@ -19,7 +19,9 @@ All notable changes to this project are documented here.
   statements, and encodes the form as a `SurrogateRemit` node with SHACL shapes
   in the pack (§C). `uofa_cli.expr` is a small formula grammar for groups such
   as Re = U * D / nu; Python's `eval` is never called. New command
-  `uofa remit check|encode`. 83 new tests in `tests/surrogate/test_remit.py`:
+  `uofa remit check|encode`. `reviewer_schema` and `merge` split the form
+  between its two authors, so a blind run can fill the reviewer's part alone.
+  87 new tests in `tests/surrogate/test_remit.py`:
   every cross-field rule and every shape is broken once on purpose, and the
   issuer seal is shown to cover REMIT (a changed tolerance fails `uofa verify`).
 

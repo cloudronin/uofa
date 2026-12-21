@@ -22,7 +22,7 @@ Files:
 | `remit.schema.json` | The form, as JSON Schema (draft 2020-12). A blind run can fill it as a tool's input |
 | `examples/sphere.remit.json` | The sphere worked example, transcribed from blind rounds R3 and SN1 |
 | `../shapes/surrogate_shapes.ttl` §C | The encoded form's vocabulary and SHACL shapes |
-| `src/uofa_cli/remit.py` | `check`, `resolve`, `to_jsonld` |
+| `src/uofa_cli/remit.py` | `check`, `resolve`, `to_jsonld`; `reviewer_schema` (the reviewer's part alone, self-contained, for a blind run's answer format) and `merge` (owner's part plus reviewer's part, neither writing the other's fields) |
 | `src/uofa_cli/expr.py` | The formula grammar for groups |
 
 ```bash
@@ -43,7 +43,7 @@ a rule that fails when it is missing or wrong.
 
 | Gap | Section and field | Type | Rule (code) |
 |---|---|---|---|
-| 1. Edges, validity, held values and formulas were prose | E `groups[].expression`, `regimeEdges[].value`; R `validity[].min/max`; M `held.value` | Formula in a small grammar; numbers | Formula parses and reads only declared variables (E-GRP-01 to 03); edge and validity sit on a declared variable or group (E-REG-01, R-VAL-01); a sentence where a number goes fails the schema |
+| 1. Edges, validity, held values and formulas were prose | E `groups[].expression`, `regimeEdges[].value`; R `validity[].min/max`; M `held.value` | Formula in a small grammar; numbers | Formula parses and reads only declared variables (E-GRP-01 to 03); edge and validity sit on a declared variable or group (E-REG-01, R-VAL-01); every input has a validity range (R-VAL-04); a sentence where a number goes fails the schema |
 | 2. Names did not match data columns | R `dataColumns`, `inputs[].column`; M `variables[].column` | Identifier, or null for a missing input the data does not carry | Every column named is a data column (R-COL-01, M-COL-01); every surrogate input is bound (R-COL-03); a missing variable is not an input (M-COL-04) |
 | 3. "Known at use" was conditional | M `knownAtUse`, citing I `atUseStatements[].id` | `known`, `unknown`, or `conditional` with a statement id | The cited statement exists (M-KAU-01). The owner's `holds` settles it |
 | 4. How close counts as "at the held condition" | M `held.match` | `exact`, or `relative`/`absolute` with `within` | A held value in words matches exactly (M-HELD-02); a held, knowable variable has one (M-HELD-01) |
