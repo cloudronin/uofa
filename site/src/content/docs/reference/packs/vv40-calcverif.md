@@ -19,7 +19,7 @@ only when you pass `--calcverif`. Without the flag nothing changes.
 ## Install
 
 Calculation verification is in the `0.21.0rc1` release candidate. A plain
-`pip install uofa` still gives 0.20.0, which does not have it, so pin the
+`pip install uofa` gives a release without it (0.22.0 does not have it), so pin the
 version:
 
 ```bash
