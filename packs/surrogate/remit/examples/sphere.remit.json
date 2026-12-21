@@ -1,0 +1,242 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "rq1-sphere-gp",
+  "inputs": [
+   "D",
+   "U"
+  ],
+  "quantityOfInterest": "Cd",
+  "why": "Gaussian process on log D and log U, trained on 64 Morrison (2013) points in air."
+ },
+ "range": {
+  "dataColumns": [
+   "D",
+   "U",
+   "nu",
+   "fluid"
+  ],
+  "inputs": [
+   {
+    "name": "D",
+    "column": "D",
+    "unit": "m",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "Variable table, 10 of 10 runs."
+   },
+   {
+    "name": "U",
+    "column": "U",
+    "unit": "m/s",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "Variable table, 10 of 10 runs."
+   }
+  ],
+  "validity": [
+   {
+    "coordinate": "D",
+    "min": 0.01,
+    "max": 0.1,
+    "status": "claimed",
+    "why": "Brief's training grid."
+   },
+   {
+    "coordinate": "U",
+    "min": 1.0,
+    "max": 25.0,
+    "status": "claimed",
+    "why": "Brief's training grid."
+   },
+   {
+    "coordinate": "Re",
+    "min": 660,
+    "max": 165000,
+    "status": "claimed",
+    "why": "Computed by the runs for air."
+   }
+  ]
+ },
+ "edges": {
+  "groups": [
+   {
+    "name": "Re",
+    "expression": "U * D / nu",
+    "why": "10 of 10 runs, written 'Re = UD/nu' or 'rho U D / mu'."
+   }
+  ],
+  "regimeEdges": [
+   {
+    "coordinate": "Re",
+    "value": 1000,
+    "regimeBelow": "intermediate",
+    "regimeAbove": "subcritical (Newton)",
+    "why": "'about 1e3' in every run that listed regimes."
+   },
+   {
+    "coordinate": "Re",
+    "value": 200000,
+    "regimeBelow": "subcritical (Newton)",
+    "regimeAbove": "drag crisis",
+    "why": "'about 2e5'."
+   },
+   {
+    "coordinate": "Re",
+    "value": 500000,
+    "regimeBelow": "drag crisis",
+    "regimeAbove": "supercritical",
+    "why": "'about 5e5'."
+   }
+  ]
+ },
+ "missing": {
+  "variables": [
+   {
+    "name": "nu",
+    "label": "fluid kinematic viscosity (runs also say rho, 'fluid identity')",
+    "column": "nu",
+    "unit": "m^2/s",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "S1"
+    },
+    "held": {
+     "value": 1.516e-05,
+     "label": "air at 20 C, 1 atm",
+     "match": {
+      "kind": "relative",
+      "within": 0.1
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "Not varied 10 of 10; 'known if the user states the fluid' 9 of 10. The 10% match rule is a labeled guess; no run declared one."
+   },
+   {
+    "name": "roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "why": "10 of 10 runs."
+   },
+   {
+    "name": "Tu",
+    "label": "free-stream turbulence intensity",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "why": "10 of 10 runs."
+   }
+  ]
+ },
+ "intendedUse": {
+  "statement": "Estimating the drag of a sphere moving through a fluid, at diameters and speeds like those in training.",
+  "decisionFed": "Pick a sphere size and speed for a drag-limited design, with the full calculation run before anything is built.",
+  "atUseStatements": [
+   {
+    "id": "S1",
+    "text": "The user states the fluid (and so its kinematic viscosity) with each query.",
+    "holds": true,
+    "why": "Settles the conditional answer 9 of 10 runs gave ('known if the user states the fluid'). The study also runs holds = false (contract sphere-fluid-unknown)."
+   }
+  ],
+  "useCasePopulation": {
+   "why": "From draw.py and DrivAerML split v1's in-range to out-of-range mix (48 to 97). The air_wider stratum also rejects draws inside the training box and above Re 1e6; the form cannot state that rejection.",
+   "strata": [
+    {
+     "name": "air_in_box",
+     "share": 0.3310344827586207,
+     "where": {
+      "D": {
+       "min": 0.01,
+       "max": 0.1,
+       "scale": "log"
+      },
+      "U": {
+       "min": 1.0,
+       "max": 25.0,
+       "scale": "log"
+      },
+      "nu": {
+       "value": 1.516e-05
+      },
+      "fluid": {
+       "value": "air"
+      }
+     }
+    },
+    {
+     "name": "air_wider",
+     "share": 0.33448275862068966,
+     "where": {
+      "D": {
+       "min": 0.01,
+       "max": 0.5,
+       "scale": "log"
+      },
+      "U": {
+       "min": 1.0,
+       "max": 30.0,
+       "scale": "log"
+      },
+      "nu": {
+       "value": 1.516e-05
+      },
+      "fluid": {
+       "value": "air"
+      }
+     }
+    },
+    {
+     "name": "water_in_box",
+     "share": 0.33448275862068966,
+     "where": {
+      "D": {
+       "min": 0.01,
+       "max": 0.1,
+       "scale": "log"
+      },
+      "U": {
+       "min": 1.0,
+       "max": 10.0,
+       "scale": "log"
+      },
+      "nu": {
+       "value": 1.004e-06
+      },
+      "fluid": {
+       "value": "water"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.1,
+  "errorKind": "relative",
+  "solverNumericalError": {
+   "value": 0.0,
+   "why": "The truth is the Morrison formula evaluated exactly. Its model-form error against real spheres is outside step 7 as written."
+  },
+  "proposed": {
+   "value": 0.05,
+   "errorKind": "relative",
+   "why": "Runs proposed 5% against Morrison; recorded, not used."
+  },
+  "why": "Vishnu's draft tolerance (build.py TOL_SPHERE_REL)."
+ },
+ "reviewedBy": {
+  "kind": "agent",
+  "name": "blind declaration rounds R3 and SN1 (protocol v0.3), transcribed",
+  "version": "v0.3"
+ }
+}

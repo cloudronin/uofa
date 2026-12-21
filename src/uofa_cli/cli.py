@@ -68,6 +68,7 @@ def _run():
     from uofa_cli.commands import keygen, sign, verify, shacl, rules, check, validate, init, diff, schema, packs, migrate, import_excel, extract_cmd, adversarial, catalog, setup, demo, interrogate, decision, report, define, inject, evidence
     from uofa_cli.commands import explain as explain_cmd
     from uofa_cli.commands import guardrail as guardrail_cmd
+    from uofa_cli.commands import remit as remit_cmd
 
     modules = {
         "keygen":      keygen,
@@ -97,6 +98,7 @@ def _run():
         "guardrail":   guardrail_cmd,
         "inject":        inject,
         "evidence":    evidence,
+        "remit":       remit_cmd,
     }
 
     subparsers: dict[str, argparse.ArgumentParser] = {}

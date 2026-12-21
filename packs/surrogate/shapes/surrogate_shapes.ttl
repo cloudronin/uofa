@@ -508,3 +508,259 @@ uofa-surr:DispositionLinkShape a sh:NodeShape ;
         sh:nodeKind sh:IRI ;
         sh:message "dispositionOf must be an IRI naming the WeakenerAnnotation the Disposition answers." ;
     ] .
+
+# ============================================================================
+# §C. Surrogate REMIT (pack v0.3)
+# ============================================================================
+# What steps 1 to 3 of a surrogate's uncertainty method declare (Identify,
+# Characterize, Screen), as typed fields steps 4 to 7 read with no hand step.
+# Five sections:
+#   R  Range          what the surrogate was trained on (data columns, inputs
+#                     bound to them, validity ranges)
+#   E  Edges          where regimes change (groups as formulas, edges as numbers)
+#   M  Missing inputs what it cannot see (hidden variables, known at use, the
+#                     condition each was held at, and how close counts)
+#   I  Intended use   the owner's use and decision, what the user states at use,
+#                     where use cases come from
+#   T  Tolerance      the error the use can accept, and the solver's numerical
+#                     error step 7 adds to each bound
+# The form a person or an agent fills is plain JSON (remit/remit.schema.json);
+# uofa_cli.remit checks it and encodes it as the nodes below. Prose is kept only
+# as `why` notes, which no shape and no rule reads.
+#
+# SHACL checks structure and type. Two checks live in uofa_cli.remit because
+# SHACL cannot state them: a formula must parse in the grammar of
+# uofa_cli.expr and read only declared variables, and a "known if" answer must
+# cite a statement the owner made.
+# ============================================================================
+
+uofa-surr:SurrogateRemit a rdfs:Class ;
+    rdfs:label "Surrogate REMIT" ;
+    rdfs:comment "What the owner and a reviewer declare about a surrogate before its error is estimated, routed and bounded, in five sections: Range, Edges, Missing inputs, Intended use, Tolerance." .
+uofa-surr:RemitRange a rdfs:Class ; rdfs:label "REMIT range" ;
+    rdfs:comment "R. What the surrogate was trained on: the data's columns, the inputs bound to them, and where it is claimed to hold." .
+uofa-surr:RemitEdges a rdfs:Class ; rdfs:label "REMIT edges" ;
+    rdfs:comment "E. Where regimes change: the groups the edges sit on, as formulas, and each edge as a number." .
+uofa-surr:RemitMissing a rdfs:Class ; rdfs:label "REMIT missing inputs" ;
+    rdfs:comment "M. What the surrogate cannot see: each hidden variable, whether it is known at use, and the condition it was held at." .
+uofa-surr:RemitIntendedUse a rdfs:Class ; rdfs:label "REMIT intended use" ;
+    rdfs:comment "I. The owner's declared use and decision, what the user states at use, and where use cases come from." .
+uofa-surr:RemitTolerance a rdfs:Class ; rdfs:label "REMIT tolerance" ;
+    rdfs:comment "T. The error the use can accept, set by the owner, and the solver's numerical error step 7 adds to each bound." .
+uofa-surr:RangeInput a rdfs:Class ; rdfs:label "Range input" ;
+    rdfs:comment "A variable the surrogate takes, bound to its data column." .
+uofa-surr:MissingVariable a rdfs:Class ; rdfs:label "Missing variable" ;
+    rdfs:comment "A variable the reviewer says could move the quantity of interest and the surrogate does not take." .
+uofa-surr:DeclaredGroup a rdfs:Class ; rdfs:label "Declared group" ;
+    rdfs:comment "A combination of declared variables, such as a Reynolds number, given as a formula code can evaluate." .
+uofa-surr:RegimeEdge a rdfs:Class ; rdfs:label "Regime edge" ;
+    rdfs:comment "A value of one variable or group where the physics changes, with what happens above it." .
+uofa-surr:ValidityRange a rdfs:Class ; rdfs:label "Validity range" ;
+    rdfs:comment "The range of one variable or group where the surrogate is claimed to hold." .
+uofa-surr:AtUseStatement a rdfs:Class ; rdfs:label "At-use statement" ;
+    rdfs:comment "Something the owner says the user will state at use, such as the fluid. It is what settles a reviewer's 'known if' answer." .
+uofa-surr:UseCaseStratum a rdfs:Class ; rdfs:label "Use-case stratum" ;
+    rdfs:comment "One part of the population use cases are drawn from, with its share and the ranges or values it draws." .
+uofa-surr:StratumCondition a rdfs:Class ; rdfs:label "Stratum condition" ;
+    rdfs:comment "One data column's range or value inside a use-case stratum." .
+
+uofa-surr:remit a rdf:Property ; rdfs:label "remit" ; rdfs:range uofa-surr:SurrogateRemit ;
+    rdfs:comment "Links a package to the REMIT its steps 4 to 7 read." .
+uofa-surr:remitFormVersion a rdf:Property ; rdfs:label "REMIT form version" .
+uofa-surr:remitRange a rdf:Property ; rdfs:label "REMIT range" ; rdfs:range uofa-surr:RemitRange .
+uofa-surr:remitEdges a rdf:Property ; rdfs:label "REMIT edges" ; rdfs:range uofa-surr:RemitEdges .
+uofa-surr:remitMissing a rdf:Property ; rdfs:label "REMIT missing inputs" ; rdfs:range uofa-surr:RemitMissing .
+uofa-surr:remitIntendedUse a rdf:Property ; rdfs:label "REMIT intended use" ; rdfs:range uofa-surr:RemitIntendedUse .
+uofa-surr:remitTolerance a rdf:Property ; rdfs:label "REMIT tolerance" ; rdfs:range uofa-surr:RemitTolerance .
+uofa-surr:surrogateId a rdf:Property ; rdfs:label "surrogate id" .
+uofa-surr:surrogateInput a rdf:Property ; rdfs:label "surrogate input" ; rdfs:comment "A data column the surrogate takes as an input." .
+uofa-surr:quantityOfInterest a rdf:Property ; rdfs:label "quantity of interest" .
+uofa-surr:dataColumn a rdf:Property ; rdfs:label "data column" ;
+    rdfs:comment "On a REMIT range, a column the case data carries; on an input or a missing variable, the column it is." .
+uofa-surr:rangeInput a rdf:Property ; rdfs:label "range input" ; rdfs:range uofa-surr:RangeInput .
+uofa-surr:missingVariable a rdf:Property ; rdfs:label "missing variable" ; rdfs:range uofa-surr:MissingVariable .
+uofa-surr:variableName a rdf:Property ; rdfs:label "variable name" .
+uofa-surr:variableLabel a rdf:Property ; rdfs:label "variable label" ; rdfs:comment "The reviewer's own words for the variable." .
+uofa-surr:variableUnit a rdf:Property ; rdfs:label "variable unit" .
+uofa-surr:variedInTraining a rdf:Property ; rdfs:label "varied in training" .
+uofa-surr:knownAtUse a rdf:Property ; rdfs:label "known at use" ;
+    rdfs:comment "known, unknown, or conditional. A conditional answer names the owner's at-use statement it depends on through knownAtUseIf." .
+uofa-surr:knownAtUseIf a rdf:Property ; rdfs:label "known at use if" ; rdfs:range uofa-surr:AtUseStatement .
+uofa-surr:heldValue a rdf:Property ; rdfs:label "held value" ; rdfs:comment "The condition a variable not varied in training was held at." .
+uofa-surr:heldLabel a rdf:Property ; rdfs:label "held label" .
+uofa-surr:heldMatchKind a rdf:Property ; rdfs:label "held match kind" ;
+    rdfs:comment "How close a case value must be to the held value to count as at it: exact, relative or absolute." .
+uofa-surr:heldMatchWithin a rdf:Property ; rdfs:label "held match within" .
+uofa-surr:uncertaintyType a rdf:Property ; rdfs:label "uncertainty type" .
+uofa-surr:importance a rdf:Property ; rdfs:label "importance" .
+uofa-surr:howWellKnown a rdf:Property ; rdfs:label "how well known" .
+uofa-surr:declaredGroup a rdf:Property ; rdfs:label "declared group" ; rdfs:range uofa-surr:DeclaredGroup .
+uofa-surr:groupName a rdf:Property ; rdfs:label "group name" .
+uofa-surr:groupExpression a rdf:Property ; rdfs:label "group expression" ;
+    rdfs:comment "The group's formula in the grammar of uofa_cli.expr: numbers, declared variable names, + - * / ^, parentheses, sqrt, log, log10, exp, abs." .
+uofa-surr:groupReads a rdf:Property ; rdfs:label "group reads" ; rdfs:comment "The variable names the formula reads, as parsed by the encoder." .
+uofa-surr:regimeEdge a rdf:Property ; rdfs:label "regime edge" ; rdfs:range uofa-surr:RegimeEdge .
+uofa-surr:edgeValue a rdf:Property ; rdfs:label "edge value" .
+uofa-surr:regimeAbove a rdf:Property ; rdfs:label "regime above" .
+uofa-surr:regimeBelow a rdf:Property ; rdfs:label "regime below" .
+uofa-surr:validityRange a rdf:Property ; rdfs:label "validity range" ; rdfs:range uofa-surr:ValidityRange .
+uofa-surr:validityStatus a rdf:Property ; rdfs:label "validity status" .
+uofa-surr:decisionFed a rdf:Property ; rdfs:label "decision fed" ; rdfs:comment "What is decided with the prediction, in the owner's words." .
+uofa-surr:atUseStatement a rdf:Property ; rdfs:label "at-use statement" ; rdfs:range uofa-surr:AtUseStatement .
+uofa-surr:statementId a rdf:Property ; rdfs:label "statement id" .
+uofa-surr:statementText a rdf:Property ; rdfs:label "statement text" .
+uofa-surr:statementHolds a rdf:Property ; rdfs:label "statement holds" .
+uofa-surr:useCaseStratum a rdf:Property ; rdfs:label "use-case stratum" ; rdfs:range uofa-surr:UseCaseStratum .
+uofa-surr:stratumName a rdf:Property ; rdfs:label "stratum name" .
+uofa-surr:stratumShare a rdf:Property ; rdfs:label "stratum share" .
+uofa-surr:stratumCondition a rdf:Property ; rdfs:label "stratum condition" ; rdfs:range uofa-surr:StratumCondition .
+uofa-surr:drawScale a rdf:Property ; rdfs:label "draw scale" .
+uofa-surr:conditionValue a rdf:Property ; rdfs:label "condition value" .
+uofa-surr:toleranceValue a rdf:Property ; rdfs:label "tolerance value" ;
+    rdfs:comment "The one tolerance on the quantity of interest that governs. Set by the owner; a reviewer's proposal is recorded apart and never read in its place." .
+uofa-surr:toleranceErrorKind a rdf:Property ; rdfs:label "tolerance error kind" .
+uofa-surr:solverNumericalError a rdf:Property ; rdfs:label "solver numerical error" ;
+    rdfs:comment "The numerical error of the solver or reference that supplies the truth, in the tolerance's units." .
+uofa-surr:solverNumericalErrorStatus a rdf:Property ; rdfs:label "solver numerical error status" ;
+    rdfs:comment "Whether the solver's numerical error is declared or stated unknown. Unknown is reported open where a total is read, never as zero." .
+uofa-surr:proposedToleranceValue a rdf:Property ; rdfs:label "proposed tolerance value" ;
+    rdfs:comment "A tolerance the reviewer proposes. Recorded beside the owner's and never read in its place." .
+uofa-surr:proposedToleranceErrorKind a rdf:Property ; rdfs:label "proposed tolerance error kind" .
+uofa-surr:runId a rdf:Property ; rdfs:label "run id" ; rdfs:comment "The run of a governed agent that filled the reviewer's sections, such as R3-1." .
+uofa-surr:why a rdf:Property ; rdfs:label "why" ; rdfs:comment "A note for people. No shape, rule or step reads it." .
+
+uofa-surr:SurrogateRemitShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:SurrogateRemit ;
+    sh:property [ sh:path uofa-surr:remitFormVersion ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:surrogateInput ; sh:datatype xsd:string ; sh:minCount 1 ;
+                  sh:message "REMIT names at least one surrogate input." ] ;
+    sh:property [ sh:path uofa-surr:quantityOfInterest ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path prov:wasAttributedTo ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:node uofa-surr:SoftwareAgentShape ]
+                          [ sh:class schema:Person ; sh:property [ sh:path schema:name ; sh:minCount 1 ] ] ) ;
+                  sh:message "REMIT is attributed to exactly one software agent (with a name and a version) or one person (with a name): whoever filled the reviewer's sections." ] ;
+    sh:property [ sh:path uofa-surr:remitRange ; sh:class uofa-surr:RemitRange ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "REMIT carries exactly one Range section." ] ;
+    sh:property [ sh:path uofa-surr:remitEdges ; sh:class uofa-surr:RemitEdges ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "REMIT carries exactly one Edges section." ] ;
+    sh:property [ sh:path uofa-surr:remitMissing ; sh:class uofa-surr:RemitMissing ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "REMIT carries exactly one Missing inputs section." ] ;
+    sh:property [ sh:path uofa-surr:remitIntendedUse ; sh:class uofa-surr:RemitIntendedUse ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "REMIT carries exactly one Intended use section." ] ;
+    sh:property [ sh:path uofa-surr:remitTolerance ; sh:class uofa-surr:RemitTolerance ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "REMIT carries exactly one Tolerance section." ] .
+
+uofa-surr:RemitRangeShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:RemitRange ;
+    sh:property [ sh:path uofa-surr:dataColumn ; sh:datatype xsd:string ; sh:minCount 1 ;
+                  sh:message "Range lists the data columns the case data carries." ] ;
+    sh:property [ sh:path uofa-surr:rangeInput ; sh:class uofa-surr:RangeInput ; sh:minCount 1 ] ;
+    sh:property [ sh:path uofa-surr:validityRange ; sh:class uofa-surr:ValidityRange ] .
+
+uofa-surr:RemitEdgesShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:RemitEdges ;
+    sh:property [ sh:path uofa-surr:declaredGroup ; sh:class uofa-surr:DeclaredGroup ] ;
+    sh:property [ sh:path uofa-surr:regimeEdge ; sh:class uofa-surr:RegimeEdge ] .
+
+uofa-surr:RemitMissingShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:RemitMissing ;
+    sh:property [ sh:path uofa-surr:missingVariable ; sh:class uofa-surr:MissingVariable ] .
+
+uofa-surr:RemitIntendedUseShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:RemitIntendedUse ;
+    sh:property [ sh:path uofa:intendedUse ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:atUseStatement ; sh:class uofa-surr:AtUseStatement ] ;
+    sh:property [ sh:path uofa-surr:useCaseStratum ; sh:class uofa-surr:UseCaseStratum ; sh:minCount 1 ;
+                  sh:message "Intended use says where use cases come from: at least one stratum." ] .
+
+uofa-surr:RemitToleranceShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:RemitTolerance ;
+    sh:property [ sh:path uofa-surr:toleranceValue ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:integer ] ) ;
+                  sh:minExclusive 0 ;
+                  sh:message "The owner states one tolerance, a number above zero." ] ;
+    sh:property [ sh:path uofa-surr:toleranceErrorKind ; sh:in ( "relative" "absolute" ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:solverNumericalErrorStatus ; sh:in ( "declared" "unknown" ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:solverNumericalError ; sh:maxCount 1 ;
+                  sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:integer ] ) ;
+                  sh:minInclusive 0 ] ;
+    sh:or (
+        [ sh:property [ sh:path uofa-surr:solverNumericalErrorStatus ; sh:hasValue "unknown" ] ;
+          sh:property [ sh:path uofa-surr:solverNumericalError ; sh:maxCount 0 ] ]
+        [ sh:property [ sh:path uofa-surr:solverNumericalErrorStatus ; sh:hasValue "declared" ] ;
+          sh:property [ sh:path uofa-surr:solverNumericalError ; sh:minCount 1 ] ]
+    ) ;
+    sh:message "The solver's numerical error is either declared as a number or stated unknown, never both and never silent." .
+
+uofa-surr:AtUseStatementShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:AtUseStatement ;
+    sh:property [ sh:path uofa-surr:statementId ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:statementText ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:statementHolds ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+uofa-surr:UseCaseStratumShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:UseCaseStratum ;
+    sh:property [ sh:path uofa-surr:stratumName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:stratumShare ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:integer ] ) ;
+                  sh:minExclusive 0 ; sh:maxInclusive 1 ] ;
+    sh:property [ sh:path uofa-surr:stratumCondition ; sh:class uofa-surr:StratumCondition ; sh:minCount 1 ] .
+
+uofa-surr:StratumConditionShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:StratumCondition ;
+    sh:property [ sh:path uofa-surr:coordinateName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:drawScale ; sh:in ( "linear" "log" ) ; sh:maxCount 1 ] ;
+    sh:or (
+        [ sh:property [ sh:path uofa-surr:minBound ; sh:minCount 1 ; sh:maxCount 1 ] ;
+          sh:property [ sh:path uofa-surr:maxBound ; sh:minCount 1 ; sh:maxCount 1 ] ]
+        [ sh:property [ sh:path uofa-surr:conditionValue ; sh:minCount 1 ] ]
+    ) ;
+    sh:message "A stratum condition draws a column from a min and max, or fixes it to one value or a list of values." .
+
+uofa-surr:RemitVariableKnownAtUseShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:RangeInput , uofa-surr:MissingVariable ;
+    sh:property [ sh:path uofa-surr:variableName ; sh:datatype xsd:string ; sh:pattern "^[A-Za-z_][A-Za-z0-9_]*$" ;
+                  sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A variable name is an identifier: a letter or underscore, then letters, digits or underscores." ] ;
+    sh:property [ sh:path uofa-surr:dataColumn ; sh:datatype xsd:string ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:knownAtUse ; sh:in ( "known" "unknown" "conditional" ) ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:or (
+        [ sh:not [ sh:property [ sh:path uofa-surr:knownAtUse ; sh:hasValue "conditional" ] ] ]
+        [ sh:property [ sh:path uofa-surr:knownAtUseIf ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ]
+    ) ;
+    sh:message "A conditional known-at-use answer names the owner's at-use statement it depends on." .
+
+uofa-surr:RangeInputShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:RangeInput ;
+    sh:property [ sh:path uofa-surr:dataColumn ; sh:minCount 1 ;
+                  sh:message "An input is bound to a data column." ] .
+
+uofa-surr:MissingVariableShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:MissingVariable ;
+    sh:property [ sh:path uofa-surr:variedInTraining ; sh:datatype xsd:boolean ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:heldMatchKind ; sh:in ( "exact" "relative" "absolute" ) ; sh:maxCount 1 ] .
+
+uofa-surr:DeclaredGroupShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:DeclaredGroup ;
+    sh:property [ sh:path uofa-surr:groupName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:groupExpression ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:pattern "^[A-Za-z0-9_+*/^().\\s-]+$" ;
+                  sh:message "A group formula uses only names, numbers, + - * / ^ and parentheses. Whether it parses and reads only declared variables is checked by uofa_cli.remit." ] ;
+    sh:property [ sh:path uofa-surr:groupReads ; sh:datatype xsd:string ; sh:minCount 1 ] .
+
+uofa-surr:RegimeEdgeShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:RegimeEdge ;
+    sh:property [ sh:path uofa-surr:coordinateName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:edgeValue ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:integer ] ) ;
+                  sh:message "A regime edge is a number, not a sentence." ] ;
+    sh:property [ sh:path uofa-surr:regimeAbove ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+uofa-surr:ValidityRangeShape a sh:NodeShape ;
+    sh:targetClass uofa-surr:ValidityRange ;
+    sh:property [ sh:path uofa-surr:coordinateName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path uofa-surr:minBound ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:integer ] ) ] ;
+    sh:property [ sh:path uofa-surr:maxBound ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:integer ] ) ] ;
+    sh:property [ sh:path uofa-surr:validityStatus ; sh:in ( "claimed" "confirmed" ) ; sh:minCount 1 ; sh:maxCount 1 ] .
