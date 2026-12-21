@@ -79,8 +79,9 @@ cross-field checks.
 ## Who signs
 
 REMIT is attributed, not signed, when it is encoded. A package that carries one is sealed with
-`uofa sign --as issuer` like any other measurement-side content. Whether a person must also sign REMIT that
-an agent wrote is open. In UofA's terms the choices are:
+`uofa sign --as issuer` like any other measurement-side content. The owner's current call (Dec 21, 2026) is
+option 1 below: the agent is named on REMIT, the issuer seal covers it, and his signed decision at the end is
+the only human signature. That is his call for now, not a settled rule. In UofA's terms the choices are:
 
 1. **Agent only.** REMIT stays attributed to the agent and is covered by the issuer seal, as PhysMAP's
    external annotations are. The engineer's signed decision at the end is the only human signature.
