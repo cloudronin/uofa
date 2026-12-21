@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.22.0] — 2026-12-20
+
+Cut from `main`. It does not hold the vv40 calculation verification of
+`0.21.0rc1`, which was cut from the unmerged branch `feat/vv40-calcverif`
+(PR #152); that work ships in a later release once the branch is merged.
+
 ### Added
 
 - **Surrogate pack v0.3: Surrogate REMIT.** A typed form for what steps 1 to 3
